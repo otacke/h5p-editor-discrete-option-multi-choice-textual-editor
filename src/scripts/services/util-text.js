@@ -7,36 +7,12 @@ const NOT_CHOSEN_FEEDBACK_INDEX = 2;
 /** Class for text utility functions */
 export default class UtilText {
   /**
-   * Retrieve string without HTML tags.
-   * @param {string} html Input string.
-   * @returns {string} Output string.
-   */
-  static stripHTML(html) {
-    const div = document.createElement('div');
-    div.innerHTML = html;
-    return div.textContent || div.innerText || '';
-  }
-
-  /**
-   * HTML decode and strip HTML.
-   * @param {string|object} html html.
-   * @returns {string} html value.
-   */
-  static purifyHTML(html) {
-    if (typeof html !== 'string') {
-      return '';
-    }
-
-    return UtilText.stripHTML(decode(html));
-  }
-
-  /**
    * Convert HTML content into a single line of plain text.
    * @param {string} html HTML content to convert to plain text.
    * @returns {string} Plain text representation of the HTML content.
    */
   static HTMLtoPlainTextLine(html) {
-    html = UtilText.purifyHTML(html);
+    html = UtilText.toPlainText(html);
 
     return html
       .replace(/[\n\r]/g, ' ')
@@ -143,5 +119,29 @@ export default class UtilText {
         notChosenFeedback: notChosenFeedback,
       },
     };
+  }
+
+  /**
+   * Decode HTML entities and strip HTML tags until none are left, so the result is safe as text and as HTML.
+   * @param {string} input Text, may contain HTML and HTML entities.
+   * @returns {string} Plain text.
+   */
+  static toPlainText(input) {
+    if (typeof input !== 'string') {
+      return '';
+    }
+
+    // Template content is inert, so no scripts or event handlers will run while parsing
+    const template = document.createElement('template');
+
+    let text = input;
+    let previousText;
+    do {
+      previousText = text;
+      template.innerHTML = previousText;
+      text = template.content.textContent;
+    } while (text !== previousText);
+
+    return text;
   }
 }

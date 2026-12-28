@@ -52,7 +52,7 @@ export default class Dictionary {
       }
     }
     else if (typeof translation === 'string') {
-      translation = UtilText.purifyHTML(translation);
+      translation = UtilText.toPlainText(translation);
     }
     else {
       // Invalid translation
